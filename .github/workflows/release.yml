@@ -1,7 +1,8 @@
 name: Release
 
-# KDE Linux is Arch-based, so build inside an Arch container and ship a
-# tarball that installs with: sudo tar -xzf agentaskpass-<version>-x86_64.tar.gz -C /
+# KDE Linux is Arch-based. The tarball and .pkg.tar.zst are built in an
+# Arch container; the .deb is built on Ubuntu 24.04. All three are
+# attached to the GitHub release for the pushed v* tag.
 on:
   push:
     tags: ["v*"]
@@ -10,7 +11,7 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  tarball:
     runs-on: ubuntu-latest
     container: archlinux:latest
     steps:
@@ -40,3 +41,53 @@ jobs:
         with:
           files: agentaskpass-*.tar.gz
           generate_release_notes: true
+
+  pacman:
+    needs: tarball
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: pacman -Syu --noconfirm --needed base-devel cmake qt6-base qtkeychain-qt6
+
+      - name: Build .pkg.tar.zst
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          grep -q "^pkgver=$version\$" packaging/arch/PKGBUILD || { echo "PKGBUILD pkgver != $version"; exit 1; }
+          # Build from the checked-out tree (makepkg refuses to run as root).
+          git archive --prefix="agentaskpass-$version/" HEAD | gzip -n > "agentaskpass-$version.tar.gz"
+          mkdir -p pkgbuild && cp packaging/arch/PKGBUILD "agentaskpass-$version.tar.gz" pkgbuild/
+          useradd -m builder && chown -R builder:builder pkgbuild
+          su builder -c "cd $PWD/pkgbuild && makepkg -f --skipinteg --nosign"
+
+      - name: Upload .pkg.tar.zst
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" pkgbuild/*.pkg.tar.zst --clobber
+
+  apt:
+    needs: tarball
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tag matches debian/changelog
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          grep -q "^agentaskpass ($version-" debian/changelog || { echo "debian/changelog != $version"; exit 1; }
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential debhelper cmake qt6-base-dev qtkeychain-qt6-dev
+
+      - name: Build .deb
+        run: dpkg-buildpackage -us -uc -b
+
+      - name: Upload .deb
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" ../*.deb --clobber

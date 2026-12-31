@@ -1,0 +1,6 @@
+agentaskpass (1.0.1-1) unstable; urgency=low
+
+  * Add Arch (AUR) and Debian packaging; release workflow builds
+    .pkg.tar.zst and .deb artifacts.
+
+ -- Ronny F. <ronnyf@icloud.com>  Mon, 31 Dec 2026 02:00:00 +0000

@@ -7,8 +7,29 @@ pre-filled (masked) with the cached password.
 
 ## Install
 
-Prebuilt tarballs for KDE Linux (Arch) are published on the
-[releases page](https://github.com/ronnyf/agentaskpass/releases). Install one with:
+Prebuilt artifacts for the release are on the
+[releases page](https://github.com/ronnyf/agentaskpass/releases):
+
+Arch / KDE Linux (pacman package):
+
+```sh
+sudo pacman -U agentaskpass-<version>-1-x86_64.pkg.tar.zst
+export SUDO_ASKPASS=/usr/bin/agentaskpass
+sudo -A pacman -Syu
+```
+
+Or build from the AUR-style recipe in [`packaging/arch/PKGBUILD`](packaging/arch/PKGBUILD)
+(`makepkg -si` in a clone of this repo).
+
+Debian / Ubuntu (apt package, built for Ubuntu 24.04):
+
+```sh
+sudo apt install ./agentaskpass_<version>-1_amd64.deb
+export SUDO_ASKPASS=/usr/bin/agentaskpass
+sudo -A apt update
+```
+
+Plain tarball (Arch):
 
 ```sh
 sudo tar -xzf agentaskpass-<version>-x86_64.tar.gz -C /
@@ -52,6 +73,16 @@ lock by `kwalletd`, not by a custom daemon.
 The password is *remembered* in the (encrypted) wallet for the whole
 unlocked session, including after `sudo -k` — but every use is
 visible and confirmed in the dialog. Own machine only.
+
+## Releasing
+
+Bump the version in `CMakeLists.txt`, `packaging/arch/PKGBUILD` and
+`debian/changelog` in one commit, tag it `vX.Y.Z`, and push the tag.
+The release workflow builds the tarball, `.pkg.tar.zst` and `.deb`.
+Afterwards, pin the real `sha256sums` in the PKGBUILD (hash of the
+GitHub tag archive) and regenerate `packaging/arch/.SRCINFO` with
+`makepkg --printsrcinfo` — the hash cannot be in the tagged commit,
+which it covers.
 
 ## License
 

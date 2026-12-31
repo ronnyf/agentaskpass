@@ -1,0 +1,27 @@
+# Maintainer: Ronny F. <ronnyf@icloud.com>
+pkgname=agentaskpass
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="sudo -A askpass helper for KDE (QtKeychain/KWallet), modelled on ksshaskpass"
+arch=('x86_64')
+url="https://github.com/ronnyf/agentaskpass"
+license=('LGPL-3.0-or-later')
+depends=('qt6-base' 'qtkeychain-qt6')
+makedepends=('cmake')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+# Pinned in the commit after the v$pkgver tag: the hash covers the tag
+# archive, which by definition cannot include this file.
+sha256sums=('SKIP')
+
+build() {
+  cmake -S "$srcdir/$pkgname-$pkgver" -B build -DCMAKE_BUILD_TYPE=Release
+  cmake --build build -j
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build --prefix /usr
+  install -Dm644 "$srcdir/$pkgname-$pkgver/LICENSE" \
+    "$pkgdir/usr/share/doc/$pkgname/LICENSE"
+  install -Dm644 "$srcdir/$pkgname-$pkgver/README.md" \
+    "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

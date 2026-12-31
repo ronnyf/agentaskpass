@@ -1,0 +1,15 @@
+Source: agentaskpass
+Section: utils
+Priority: optional
+Maintainer: Ronny F. <ronnyf@icloud.com>
+Build-Depends: debhelper-compat (= 13), cmake, qt6-base-dev, qtkeychain-qt6-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: agentaskpass
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: sudo -A askpass helper for KDE (QtKeychain/KWallet)
+ A one-shot Qt process, modelled on KDE's ksshaskpass, that stores the
+ sudo password in QtKeychain/KWallet and always shows a dialog
+ pre-filled (masked) with the cached password.
