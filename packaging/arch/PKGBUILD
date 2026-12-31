@@ -11,7 +11,7 @@ makedepends=('cmake')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 # Pinned in the commit after the v$pkgver tag: the hash covers the tag
 # archive, which by definition cannot include this file.
-sha256sums=('SKIP')
+sha256sums=('ebec4ff682c1b928e7353ee48a420249b8b021793d70f091c17f26cfd58b6210')
 
 build() {
   cmake -S "$srcdir/$pkgname-$pkgver" -B build -DCMAKE_BUILD_TYPE=Release
