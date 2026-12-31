@@ -76,8 +76,9 @@ visible and confirmed in the dialog. Own machine only.
 
 ## Releasing
 
-Bump the version in `CMakeLists.txt`, `packaging/arch/PKGBUILD` and
-`debian/changelog` in one commit, tag it `vX.Y.Z`, and push the tag.
+Bump the version in `CMakeLists.txt`, `packaging/arch/PKGBUILD`,
+`packaging/fedora/agentaskpass.spec` and `debian/changelog` in one
+commit, tag it `vX.Y.Z`, and push the tag.
 The release workflow builds the tarball, `.pkg.tar.zst` and `.deb`.
 Afterwards, pin the real `sha256sums` in the PKGBUILD (hash of the
 GitHub tag archive) and regenerate `packaging/arch/.SRCINFO` with
@@ -94,19 +95,36 @@ repository needs the maintainer's own accounts/keys:
   `packaging/arch/PKGBUILD` and `.SRCINFO` into it, push. Users then
   install with `paru -S agentaskpass` (or `yay`). Keep the pinned
   `sha256sums` in sync with each release (see *Releasing* above).
-- **Launchpad PPA (Debian / Ubuntu)** — needs a Launchpad account and
-  a GPG key uploaded to it. Build a source package with
-  `debuild -S -sa` and upload with
-  `dput ppa:ronnyf/agentaskpass ../agentaskpass_<version>-1_source.changes`.
+- **Launchpad PPA (Debian / Ubuntu)** — needs a Launchpad account, a
+  GPG signing key uploaded to Launchpad, and an SSH key on the
+  account. From a clean checkout of the release tag, fetch the
+  upstream tarball (required by the `3.0 (quilt)` source format),
+  then build and upload:
+
+  ```sh
+  curl -L https://github.com/ronnyf/agentaskpass/archive/refs/tags/v<version>.tar.gz \
+    -o ../agentaskpass_<version>.orig.tar.gz
+  debuild -S -sa
+  dput ppa:ronnyf/agentaskpass ../agentaskpass_<version>-1_source.changes
+  ```
+
   Users: `sudo add-apt-repository ppa:ronnyf/agentaskpass &&
   sudo apt install agentaskpass`.
-- **Fedora (COPR)** — the Fedora analogue of AUR/PPA: build with
-  `copr-cli` (project `ronnyf/agentaskpass`), users enable it with
-  `dnf copr enable ronnyf/agentaskpass`. No spec file yet — first
-  build must confirm the QtKeychain package name (`qt6-qkeychain`
-  is the expected one) and `qt6-qtbase-devel`. Official Fedora
-  inclusion (dist-git package review) is a much heavier process and
-  not planned.
+- **Fedora (COPR)** — the Fedora analogue of AUR/PPA. Spec is in
+  `packaging/fedora/agentaskpass.spec` (deps verified against
+  Fedora's `qtkeychain` dist-git: `qtkeychain-qt6-devel`,
+  `qt6-qtbase-devel`). Needs a COPR API token from your Fedora
+  account (`copr-cli login --username <you> --token <token>`), then:
+
+  ```sh
+  copr-cli create ronnyf/agentaskpass
+  copr-cli build ronnyf/agentaskpass packaging/fedora/agentaskpass.spec \
+    --sources https://github.com/ronnyf/agentaskpass/archive/refs/tags/v<version>.tar.gz
+  ```
+
+  Users: `dnf copr enable ronnyf/agentaskpass && dnf install agentaskpass`.
+  Official Fedora inclusion (dist-git package review) is a much
+  heavier process and not planned.
 
 ## License
 
