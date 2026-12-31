@@ -1,3 +1,10 @@
+agentaskpass (1.0.2-1) unstable; urgency=low
+
+  * Fix release workflow: install git in the Arch container for the
+    pacman job and fail fast on an empty source archive.
+
+ -- Ronny F. <ronnyf@icloud.com>  Mon, 31 Dec 2026 02:30:00 +0000
+
 agentaskpass (1.0.1-1) unstable; urgency=low
 
   * Add Arch (AUR) and Debian packaging; release workflow builds
