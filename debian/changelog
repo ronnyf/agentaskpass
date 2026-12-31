@@ -1,3 +1,10 @@
+agentaskpass (1.0.4-1) unstable; urgency=low
+
+  * Fix release workflow: install the gh CLI in the Arch container
+    before uploading the .pkg.tar.zst.
+
+ -- Ronny F. <ronnyf@icloud.com>  Mon, 31 Dec 2026 03:00:00 +0000
+
 agentaskpass (1.0.3-1) unstable; urgency=low
 
   * Fix release workflow: pacman job tars the checkout instead of
