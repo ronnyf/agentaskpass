@@ -84,6 +84,30 @@ GitHub tag archive) and regenerate `packaging/arch/.SRCINFO` with
 `makepkg --printsrcinfo` — the hash cannot be in the tagged commit,
 which it covers.
 
+## Distribution (AUR / PPA / COPR)
+
+The release workflow builds native packages, but publishing to a
+repository needs the maintainer's own accounts/keys:
+
+- **AUR (Arch / KDE Linux)** — needs an AUR account with an SSH key.
+  Clone `ssh://aur@aur.archlinux.org/agentaskpass.git`, copy
+  `packaging/arch/PKGBUILD` and `.SRCINFO` into it, push. Users then
+  install with `paru -S agentaskpass` (or `yay`). Keep the pinned
+  `sha256sums` in sync with each release (see *Releasing* above).
+- **Launchpad PPA (Debian / Ubuntu)** — needs a Launchpad account and
+  a GPG key uploaded to it. Build a source package with
+  `debuild -S -sa` and upload with
+  `dput ppa:ronnyf/agentaskpass ../agentaskpass_<version>-1_source.changes`.
+  Users: `sudo add-apt-repository ppa:ronnyf/agentaskpass &&
+  sudo apt install agentaskpass`.
+- **Fedora (COPR)** — the Fedora analogue of AUR/PPA: build with
+  `copr-cli` (project `ronnyf/agentaskpass`), users enable it with
+  `dnf copr enable ronnyf/agentaskpass`. No spec file yet — first
+  build must confirm the QtKeychain package name (`qt6-qkeychain`
+  is the expected one) and `qt6-qtbase-devel`. Official Fedora
+  inclusion (dist-git package review) is a much heavier process and
+  not planned.
+
 ## License
 
 LGPL-3.0-or-later — see [LICENSE](LICENSE).
