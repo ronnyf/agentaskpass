@@ -66,8 +66,9 @@ jobs:
           useradd -m builder && chown -R builder:builder pkgbuild
           su builder -c "cd $PWD/pkgbuild && makepkg -f --skipinteg --nosign"
 
-      - name: Install gh (not present in the container)
+      - name: Install gh (not present in the container; gh also shells out to git)
         run: |
+          pacman -S --noconfirm --needed git
           curl -fsSL https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_amd64.tar.gz -o /tmp/gh.tar.gz
           tar -xzf /tmp/gh.tar.gz -C /tmp
           install -m755 /tmp/gh_2.108.0_linux_amd64/bin/gh /usr/local/bin/gh

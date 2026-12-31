@@ -1,3 +1,10 @@
+agentaskpass (1.0.5-1) unstable; urgency=low
+
+  * Fix release workflow: install git alongside gh in the pacman job
+    (gh release upload shells out to git).
+
+ -- Ronny F. <ronnyf@icloud.com>  Mon, 31 Dec 2026 03:15:00 +0000
+
 agentaskpass (1.0.4-1) unstable; urgency=low
 
   * Fix release workflow: install the gh CLI in the Arch container
