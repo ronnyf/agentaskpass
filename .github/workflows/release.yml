@@ -66,9 +66,8 @@ jobs:
           useradd -m builder && chown -R builder:builder pkgbuild
           su builder -c "cd $PWD/pkgbuild && makepkg -f --skipinteg --nosign"
 
-      - name: Install gh (not present in the container; gh also shells out to git)
+      - name: Install gh (not present in the container)
         run: |
-          pacman -S --noconfirm --needed git
           curl -fsSL https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_amd64.tar.gz -o /tmp/gh.tar.gz
           tar -xzf /tmp/gh.tar.gz -C /tmp
           install -m755 /tmp/gh_2.108.0_linux_amd64/bin/gh /usr/local/bin/gh
@@ -76,7 +75,9 @@ jobs:
       - name: Upload .pkg.tar.zst
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" pkgbuild/*.pkg.tar.zst --clobber
+        # --repo: gh would otherwise resolve the repo via git, and
+        # container checkouts have no usable .git.
+        run: gh release upload --repo "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" pkgbuild/*.pkg.tar.zst --clobber
 
   apt:
     needs: tarball
