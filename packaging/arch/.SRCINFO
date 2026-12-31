@@ -1,6 +1,6 @@
 pkgbase = agentaskpass
 	pkgdesc = sudo -A askpass helper for KDE (QtKeychain/KWallet), modelled on ksshaskpass
-	pkgver = 1.0.4
+	pkgver = 1.0.5
 	pkgrel = 1
 	url = https://github.com/ronnyf/agentaskpass
 	arch = x86_64
@@ -8,7 +8,7 @@ pkgbase = agentaskpass
 	makedepends = cmake
 	depends = qt6-base
 	depends = qtkeychain-qt6
-	source = agentaskpass-1.0.4.tar.gz::https://github.com/ronnyf/agentaskpass/archive/refs/tags/v1.0.4.tar.gz
-	sha256sums = cbd1fb78089cfd0c7faf6d0be70325d9147cf72a5f4ec0cdcaae6d1d6404333a
+	source = agentaskpass-1.0.5.tar.gz::https://github.com/ronnyf/agentaskpass/archive/refs/tags/v1.0.5.tar.gz
+	sha256sums = 6c7ea5232da1ff69e29618cc44c01edbc0482ae874bf0ccae3c6073fda766f04
 
 pkgname = agentaskpass
