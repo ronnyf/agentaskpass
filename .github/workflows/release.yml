@@ -1,0 +1,42 @@
+name: Release
+
+# KDE Linux is Arch-based, so build inside an Arch container and ship a
+# tarball that installs with: sudo tar -xzf agentaskpass-<version>-x86_64.tar.gz -C /
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: pacman -Syu --noconfirm --needed base-devel cmake qt6-base qtkeychain-qt6
+
+      - name: Check tag matches CMakeLists version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          cmake_version="$(grep -Po 'VERSION \K[0-9]+\.[0-9]+\.[0-9]+' CMakeLists.txt | head -1)"
+          test "$version" = "$cmake_version" || { echo "tag $version != CMakeLists $cmake_version"; exit 1; }
+
+      - name: Build and stage
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j
+          DESTDIR="$PWD/staging" cmake --install build --prefix /usr
+          mkdir -p staging/usr/share/doc/agentaskpass
+          cp LICENSE README.md staging/usr/share/doc/agentaskpass/
+
+      - name: Package
+        run: tar -czf "agentaskpass-${GITHUB_REF_NAME#v}-x86_64.tar.gz" -C staging .
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: agentaskpass-*.tar.gz
+          generate_release_notes: true
